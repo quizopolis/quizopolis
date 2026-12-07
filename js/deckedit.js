@@ -256,7 +256,8 @@ export function cardPreview(q0, startBack) {
 /* ---------- κάρτες από ερωτήσεις κουίζ / cards from quiz questions ---------- */
 export function cardFromQuestion(q) {
   const t = TYPES[q && q.type];
-  if (!t || !t.scored || q.type === 'label' || q.type === 'card') return null;
+  // Οι εικόνες με λέξεις και τα σχήματα των κλασμάτων δεν χωράνε σε μια κάρτα. / Labelled pictures and fraction shapes do not fit a card.
+  if (!t || !t.scored || q.type === 'label' || q.type === 'card' || q.type === 'frac') return null;
   let front = String(q.text || '').trim();
   if (q.type === 'dropdown' || q.type === 'drag') front = [front, parseCloze(q.cloze || '').map((p) => (p.blank ? '…' : p.t)).join('').trim()].filter(Boolean).join('\n');
   if (q.type === 'underline') front = [front, String(q.passage || '').replace(/[[\]]/g, '').trim()].filter(Boolean).join('\n');

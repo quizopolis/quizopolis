@@ -483,3 +483,21 @@
 .gq .lb-stage { --lbmaxh: 38vh; }
 .stg .lb-stage { --lbmaxh: 54vh; }
 .gm-dark .lb-img, .v-stage .lb-img { border-color: rgba(255, 255, 255, .25); }
+
+/* κλάσματα με σχήματα μέσα στα παιχνίδια: λίγο μικρότερα, για να χωράνε μαζί με την απάντηση
+   fractions with shapes inside the games: a little smaller, so they fit with the answer */
+.gq .fr-figs { margin-top: 10px; gap: 12px 28px; }
+.gq .fr-circle { width: clamp(120px, min(26vw, 25vh), 210px); }
+.gq .fr-rect { width: clamp(150px, min(34vw, 36vh), 260px); }
+.gq .fr-fig-bar { width: min(100%, 420px); }
+.gq .fr-figs-col { width: min(100%, 450px); gap: 6px; }
+.gq .fr-figs-col > .fr-fig, .gq .fr-canvas { padding: 8px; }
+.gq .fr-set { width: calc(var(--fc) * 54px); }
+.gq .frn-xl { font-size: clamp(2rem, 1.5rem + 2.4vw, 3.2rem); }
+.gq .fr-in { font-size: clamp(1.4rem, 1.2rem + 1vw, 1.9rem); padding: 10px 16px; }
+.stg .fr-circle { width: clamp(160px, 24vh, 280px); }
+.stg .fr-rect { width: clamp(200px, 30vh, 360px); }
+.stg .fr-fig-bar { width: min(100%, 620px); }
+.stg .fr-figs-col { width: min(100%, 650px); }
+.stg .fr-set { width: calc(var(--fc) * 74px); }
+.gm-dark .fr-in, .v-stage .fr-in { border-color: transparent; }

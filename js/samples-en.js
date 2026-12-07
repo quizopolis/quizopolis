@@ -5,6 +5,8 @@ import { PLANT_IMG } from './sample-art.js';
 const Q = (type, time, data) => Object.assign({ id: 'q' + rid(8), type, text: '', image: '', time, double: false, explain: '' }, data);
 /* Κάρτα μελέτης: μπροστά και πίσω. / A flashcard: front and back. */
 const C = (front, back) => ({ id: 'q' + rid(8), type: 'card', text: front, image: '', video: null, back: { text: back, image: '', video: null } });
+/* Κλάσμα με σχήματα: τα σχήματα τα ζωγραφίζει η σελίδα. / A fraction with shapes, drawn by the page. */
+const F = (time, data) => Q('frac', time, Object.assign({ show: 'num', eq: true, den: 0, pick: false, mix: false, nums: false }, data));
 
 export function sampleGamesEn() {
   return [
@@ -25,6 +27,7 @@ export function sampleGamesEn() {
         Q('match', 60, { category: 'Geography', text: 'Match each city with its country.', pairs: [{ a: 'Paris', b: 'France' }, { a: 'Madrid', b: 'Spain' }, { a: 'Lisbon', b: 'Portugal' }, { a: 'Dublin', b: 'Ireland' }] }),
         Q('reorder', 60, { category: 'Maths', text: 'Put the numbers in order, from smallest to largest.', items: ['0.09', '0.4', '1.5', '2'] }),
         Q('categorize', 60, { category: 'English', text: 'Put each word in the right group.', groups: [{ name: 'Nouns', items: ['sea', 'teacher', 'book'] }, { name: 'Adjectives', items: ['tall', 'pretty', 'red'] }, { name: 'Verbs', items: ['swim', 'jump'] }] }),
+        F(45, { category: 'Maths', text: 'Shade 3/4 of the pizza.', task: 'shade', fig: { shape: 'circle', n: 4, k: 3 }, fig2: { shape: 'circle', n: 8, k: 0 }, explain: 'The pizza has 8 slices. 3/4 is 6 of the 8, because 3/4 = 6/8.' }),
         Q('poll', 20, { text: 'Which subject do you like most?', options: ['Maths', 'English', 'History', 'Science'] }),
         Q('open', 90, { text: 'Write in a few words something you learned today.' })
       ]
@@ -63,10 +66,13 @@ export function sampleGamesEn() {
     {
       title: 'Maths: fractions and decimals',
       mode: 'penalty',
-      description: 'Equivalent fractions, comparing numbers and adding decimals.',
+      description: 'Fractions with shapes, equivalent fractions, comparing numbers and adding decimals.',
       grades: ['Ε΄', 'Στ΄'], subject: 'Μαθηματικά', cover: { color: '#2F6FE4', emoji: '➗' },
       questions: [
         Q('mcq', 20, { category: 'Fractions', text: 'Which fraction is equal to 0.25?', options: ['1/4', '2/5', '1/25', '25/10'], correct: 0 }),
+        F(30, { category: 'Fractions', text: 'What part of the pizza is shaded? Write the fraction.', task: 'write', fig: { shape: 'circle', n: 8, k: 3 }, fig2: { shape: 'circle', n: 8, k: 0 } }),
+        F(20, { category: 'Fractions', text: 'Do the two bars show the same part?', task: 'same', fig: { shape: 'bar', n: 3, k: 2 }, fig2: { shape: 'bar', n: 6, k: 4 }, explain: 'Each third splits into two sixths, so 2/3 = 4/6.' }),
+        F(45, { category: 'Fractions', text: 'Shade as much of the second bar as is shaded in the first.', task: 'shade', show: 'pic', fig: { shape: 'bar', n: 2, k: 1 }, fig2: { shape: 'bar', n: 8, k: 0 }, explain: 'Half of the bar is 4 of the 8 parts: 1/2 = 4/8.' }),
         Q('fill', 45, { category: 'Decimals', text: 'What is 2.5 + 1.75?', answers: ['4.25', '4,25'] }),
         Q('reorder', 60, { category: 'Comparing', text: 'Put the numbers in order, from smallest to largest.', items: ['0.3', '1/2', '0.75', '1.2'] }),
         Q('multi', 30, { category: 'Fractions', text: 'Which fractions are equal to 1/2?', options: ['2/4', '3/6', '2/3', '5/10'], correct: [0, 1, 3] }),

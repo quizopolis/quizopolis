@@ -5,6 +5,8 @@ import { PLANT_IMG } from './sample-art.js';
 const Q = (type, time, data) => Object.assign({ id: 'q' + rid(8), type, text: '', image: '', time, double: false, explain: '' }, data);
 /* Κάρτα μελέτης: μπροστά και πίσω. / A flashcard: front and back. */
 const C = (front, back) => ({ id: 'q' + rid(8), type: 'card', text: front, image: '', video: null, back: { text: back, image: '', video: null } });
+/* Κλάσμα με σχήματα: τα σχήματα τα ζωγραφίζει η σελίδα. / A fraction with shapes, drawn by the page. */
+const F = (time, data) => Q('frac', time, Object.assign({ show: 'num', eq: true, den: 0, pick: false, mix: false, nums: false }, data));
 
 export function sampleGames() {
   return [
@@ -25,6 +27,7 @@ export function sampleGames() {
         Q('match', 60, { category: 'Γεωγραφία', text: 'Αντιστοίχισε κάθε πόλη με την περιοχή της.', pairs: [{ a: 'Ηράκλειο', b: 'Κρήτη' }, { a: 'Ρόδος', b: 'Δωδεκάνησα' }, { a: 'Κέρκυρα', b: 'Επτάνησα' }, { a: 'Ερμούπολη', b: 'Κυκλάδες' }] }),
         Q('reorder', 60, { category: 'Ιστορία', text: 'Βάλε τις περιόδους της ελληνικής ιστορίας από την παλαιότερη στη νεότερη.', items: ['Μινωικός πολιτισμός', 'Κλασική εποχή', 'Βυζαντινή αυτοκρατορία', 'Ελληνική Επανάσταση'] }),
         Q('categorize', 60, { category: 'Γλώσσα', text: 'Βάλε κάθε λέξη στη σωστή ομάδα.', groups: [{ name: 'Ουσιαστικά', items: ['θάλασσα', 'δάσκαλος', 'βιβλίο'] }, { name: 'Επίθετα', items: ['ψηλός', 'όμορφη', 'κόκκινο'] }, { name: 'Ρήματα', items: ['τρέχω', 'κολυμπάμε'] }] }),
+        F(45, { category: 'Μαθηματικά', text: 'Χρωμάτισε τα 3/4 της πίτσας.', task: 'shade', fig: { shape: 'circle', n: 4, k: 3 }, fig2: { shape: 'circle', n: 8, k: 0 }, explain: 'Η πίτσα έχει 8 κομμάτια. Τα 3/4 είναι τα 6 από τα 8, γιατί 3/4 = 6/8.' }),
         Q('poll', 20, { text: 'Ποιο μάθημα σου αρέσει περισσότερο;', options: ['Μαθηματικά', 'Γλώσσα', 'Ιστορία', 'Φυσικά'] }),
         Q('open', 90, { text: 'Γράψε με δυο λόγια κάτι που έμαθες σήμερα.' })
       ]
@@ -57,10 +60,13 @@ export function sampleGames() {
     {
       title: 'Μαθηματικά: κλάσματα και δεκαδικοί',
       mode: 'penalty',
-      description: 'Ισοδύναμα κλάσματα, σύγκριση και πράξεις με δεκαδικούς.',
+      description: 'Κλάσματα με σχήματα, ισοδύναμα κλάσματα, σύγκριση και πράξεις με δεκαδικούς.',
       grades: ['Ε΄', 'Στ΄'], subject: 'Μαθηματικά', cover: { color: '#2F6FE4', emoji: '🍕' },
       questions: [
         Q('mcq', 20, { category: 'Κλάσματα', text: 'Ποιο κλάσμα είναι ίσο με 0,25;', options: ['1/4', '1/2', '2/5', '25/10'], correct: 0, explain: '0,25 = 25/100 = 1/4.' }),
+        F(30, { category: 'Κλάσματα', text: 'Τι μέρος της πίτσας είναι χρωματισμένο; Γράψε το κλάσμα.', task: 'write', fig: { shape: 'circle', n: 8, k: 3 }, fig2: { shape: 'circle', n: 8, k: 0 } }),
+        F(20, { category: 'Κλάσματα', text: 'Δείχνουν οι δύο λωρίδες το ίδιο μέρος;', task: 'same', fig: { shape: 'bar', n: 3, k: 2 }, fig2: { shape: 'bar', n: 6, k: 4 }, explain: 'Κάθε τρίτο χωρίζεται σε δύο έκτα, άρα 2/3 = 4/6.' }),
+        F(45, { category: 'Κλάσματα', text: 'Χρωμάτισε στη δεύτερη λωρίδα όσο είναι χρωματισμένο στην πρώτη.', task: 'shade', show: 'pic', fig: { shape: 'bar', n: 2, k: 1 }, fig2: { shape: 'bar', n: 8, k: 0 }, explain: 'Το μισό της λωρίδας είναι 4 από τα 8 κομμάτια: 1/2 = 4/8.' }),
         Q('fill', 45, { category: 'Δεκαδικοί', text: 'Πόσο κάνει 2,5 + 1,75;', answers: ['4,25'], explain: 'Βάζουμε τις υποδιαστολές τη μία κάτω από την άλλη: 2,50 + 1,75 = 4,25.' }),
         Q('reorder', 60, { category: 'Σύγκριση', text: 'Βάλε τους αριθμούς από τον μικρότερο στον μεγαλύτερο.', items: ['0,09', '0,3', '1/2', '0,75', '1,2'] }),
         Q('multi', 30, { category: 'Κλάσματα', text: 'Ποια κλάσματα είναι ίσα με 1/2;', options: ['2/4', '3/6', '4/6', '5/10', '6/10'], correct: [0, 1, 3] }),

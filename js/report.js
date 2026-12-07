@@ -194,7 +194,7 @@ export function viewReport(sid, ctx) {
       const avgT = times.length ? times.reduce((a, b) => a + b, 0) / times.length / 1000 : null;
       return `<article class="panel rq"><header class="rq-head"><span class="qe-n">${i + 1}</span><span class="rq-type">${t.icon}${esc(t.label)}</span>
           ${f !== null ? `<span class="rq-pct ${f < 0.4 ? 'is-low' : f < 0.7 ? 'is-mid' : 'is-high'}">${pct(f)} ${S.mode === 'flashcards' ? __('το ήξεραν') : __('σωστά')}</span>` : ''}</header>
-        <h3 class="rq-q">${esc(q.text || t.label)}</h3>${q.image ? `<img class="rq-img" src="${esc(q.image)}" alt="">` : ''}
+        <h3 class="rq-q">${esc(q.text || t.label)}</h3>${q.image ? `<img class="rq-img" src="${esc(q.image)}" alt="">` : ''}${t.figure ? `<div class="rq-fig">${t.figure(q)}</div>` : ''}
         <p class="rq-meta">${plural(ans.length, __('απάντηση'), __('απαντήσεις'))}${avgT !== null ? ` ${__('· μέσος χρόνος {0}″', Math.round(avgT))}` : ''}${t.scored ? ` ${__('· σωστό:')} <b>${esc(t.correct(q))}</b>` : ''}</p>
         ${S.mode === 'flashcards' ? '' : ans.length ? `<div class="rq-sum">${t.summary(q, ans)}</div>` : ''}
         ${ctxT.review ? ('<p class="muted">' + __('Στα παιχνίδια επανάληψης οι ερωτήσεις μπορεί να ξανάρθουν· φαίνεται η τελευταία απάντηση κάθε παιδιού.') + '</p>') : ''}</article>`;

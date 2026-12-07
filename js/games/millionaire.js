@@ -42,6 +42,7 @@ export function hintFor(q, box) {
     pick = sure || !wrong.length ? right : wrong[Math.floor(Math.random() * wrong.length)];
     return `${__('«{0} ότι είναι {1}.»', sure ? __('Είμαι σχεδόν σίγουρος') : __('Δεν είμαι σίγουρος, αλλά νομίζω'), q.type === 'tf' ? `«${pick.label}»` : `${__('το {0}:', pick.label)} ${pick.text}`)}`;
   }
+  if (t.hint) return t.hint(q);
   if (q.type === 'fill') {
     const a = String((q.answers || [])[0] || '');
     return `${__('«Η απάντηση αρχίζει από «{0}» και έχει {1} γράμματα.»', a.charAt(0), a.replace(/\s/g, '').length)}`;

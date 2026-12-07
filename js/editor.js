@@ -2,6 +2,7 @@
 import { esc, app, setTitle, toast, dialog, plural, ICON, errText, confirmDanger, busy, norm, rid, local, GRADES, SUBJECTS, COVERS, EMOJIS } from './ui.js';
 import { DB } from './store.js';
 import { TYPES, TYPE_ORDER, newQuestion, validateQuestion, tidyQuestion, grade, isScored } from './qtypes.js';
+import { parseFracLine, fracText } from './frac.js';
 import { startDialog } from './teacher.js';
 import { __, LANG } from './i18n.js';
 import { choiceOf, readiness, pickDialog, NEED, usesQuizExtras } from './choose.js';
@@ -30,6 +31,22 @@ export function parseQuestionText(src) {
   blocks.forEach((lines) => {
     while (lines.length && /^#/.test(lines[0])) category = lines.shift().replace(/^#+\s*/, '').trim().slice(0, 40);
     if (!lines.length) return;
+    // Κλάσματα με σχήματα: μια γραμμή «@ …» κάτω από την ερώτηση (ή και μόνη της).
+    // Fractions with shapes: an "@ …" line under the question (or on its own).
+    const at = lines.findIndex((l) => /^@/.test(l));
+    if (at >= 0) {
+      const own = at > 0 ? lines[0].replace(/^\d{1,3}\s*[.)]\s*/, '') : '';
+      const label = (own || lines[at]).length > 40 ? (own || lines[at]).slice(0, 40) + '…' : (own || lines[at]);
+      if (at > 1 || lines.length > at + 1) { errors.push(__('«{0}»: κάτω από τη γραμμή @ δεν μπαίνουν απαντήσεις.', label)); return; }
+      const r = parseFracLine(lines[at]);
+      if (r.error) { errors.push(__('«{0}»: {1}.', label, r.error)); return; }
+      const q = Object.assign(newQuestion('frac', 'q' + rid(8)), r.data, category ? { category } : {});
+      q.text = own || fracText(q);
+      const bad = validateQuestion(q);
+      if (bad.length) { errors.push(__('«{0}»: {1}.', label, bad[0])); return; }
+      out.push(q);
+      return;
+    }
     const text = lines[0].replace(/^\d{1,3}\s*[.)]\s*/, '');
     const short = text.length > 40 ? text.slice(0, 40) + '…' : text;
     const opts = lines.slice(1).map((l) => {
@@ -511,7 +528,7 @@ export function viewEditor(id, ctx, choice) {
         </span></div>
       <label class="sr" for="qt-${qid}">${clozeType ? __('Οδηγία') : __('Ερώτηση')} ${i + 1}</label>
       <textarea class="qe-text" id="qt-${qid}" rows="1" maxlength="600" data-c="text" placeholder="${clozeType ? __('Οδηγία, π.χ. Διάλεξε τη σωστή λέξη σε κάθε κενό.') : __('Γράψε την ερώτηση')}">${esc(q.text)}</textarea>
-      ${t.ownImage ? '' : `<div class="qe-img">${q.image ? `<img src="${esc(q.image)}" alt="${__('Η εικόνα της ερώτησης')} ${i + 1}"><button type="button" class="btn btn-sm btn-line" data-act="noimg">${ICON.x}${__('Αφαίρεση εικόνας')}</button>`
+      ${t.ownImage || t.noImage ? '' : `<div class="qe-img">${q.image ? `<img src="${esc(q.image)}" alt="${__('Η εικόνα της ερώτησης')} ${i + 1}"><button type="button" class="btn btn-sm btn-line" data-act="noimg">${ICON.x}${__('Αφαίρεση εικόνας')}</button>`
         : `<label class="qe-drop">${ICON.image}<span>${__('Πρόσθεσε εικόνα')} <span class="muted">${__('(προαιρετικά)')}</span></span><input type="file" accept="image/*" data-c="image" class="sr"></label>`}</div>`}
       <div class="qe-type" data-type-slot></div>
       <ul class="qe-errs" role="alert" hidden></ul>
@@ -644,7 +661,9 @@ export function viewEditor(id, ctx, choice) {
     if (deck) type = 'card';
     const at = qById(cur);
     const q = newQuestion(type, 'q' + rid(8));
-    if (at) q.time = TYPES[type].ownImage ? Math.max(Number(at.time) || 0, q.time) : at.time;
+    // Οι ερωτήσεις που θέλουν περισσότερο χρόνο (π.χ. χρωμάτισμα κλάσματος) δεν παίρνουν μικρότερο όριο από το δικό τους.
+    // Questions that need more time (e.g. shading a fraction) never get a shorter limit than their own.
+    if (at) q.time = TYPES[type].ownImage ? Math.max(Number(at.time) || 0, q.time) : TYPES[type].longer && Number(at.time) ? Math.max(Number(at.time), q.time) : at.time;
     const i = at ? G.questions.indexOf(at) + 1 : G.questions.length;
     G.questions.splice(i, 0, q);
     markDirty();
@@ -835,7 +854,17 @@ export function viewEditor(id, ctx, choice) {
         <li>For true or false, write <b>*True</b> and <b>False</b> below it (or the other way round).</li>
         <li>For fill in the blank, write <b>= answer</b> below it. Separate more accepted answers with <b>|</b>.</li>
         <li>Leave an empty line between questions.</li>
-        <li>For topics (they become Jeopardy columns), write <b># Topic</b> on its own line before its questions.</li></ul></div>
+        <li>For topics (they become Jeopardy columns), write <b># Topic</b> on its own line before its questions.</li>
+        <li>For <b>fractions with shapes</b>, write a line starting with <b>@</b> under the question, e.g. <b>@ circle 3/8</b>.</li></ul>
+        <details class="imp-more"><summary>Every form for fractions</summary><pre class="imp-ex">@ circle 3/8                    they write the fraction
+@ pizza 3/8 choices             they pick from 4 fractions
+@ bar 2/3 = ?/6                 they write the numerator
+@ chocolate 2x4 5/8 scattered   the shaded parts are scattered
+@ shade 3/4                     they shade 3/4 of a circle
+@ shade 2/3 in bar 6            equivalent: 4 of the 6 parts
+@ shade like bar 1/2 in bar 8   the fraction is shown as a shape
+@ same bar 2/3 and bar 4/6      yes or no
+Shapes: circle (pizza), bar, rectangle (chocolate), balls.</pre></details></div>
         <pre class="imp-ex"># Maths
 What is 7 × 8?
 *56
@@ -854,7 +883,17 @@ What is the capital of Italy?
         <li>Για σωστό ή λάθος, γράψε από κάτω <b>*Σωστό</b> και <b>Λάθος</b> (ή ανάποδα).</li>
         <li>Για συμπλήρωση, γράψε από κάτω <b>= απάντηση</b>. Περισσότερες αποδεκτές απαντήσεις χωρίζονται με <b>|</b>.</li>
         <li>Άφησε μία κενή γραμμή ανάμεσα στις ερωτήσεις.</li>
-        <li>Για θεματικές (γίνονται στήλες στο Jeopardy), γράψε <b># Θεματική</b> σε δική της γραμμή πριν από τις ερωτήσεις της.</li></ul></div>
+        <li>Για θεματικές (γίνονται στήλες στο Jeopardy), γράψε <b># Θεματική</b> σε δική της γραμμή πριν από τις ερωτήσεις της.</li>
+        <li>Για <b>κλάσματα με σχήματα</b>, γράψε κάτω από την ερώτηση μια γραμμή που αρχίζει με <b>@</b>, π.χ. <b>@ κύκλος 3/8</b>.</li></ul>
+        <details class="imp-more"><summary>Όλες οι μορφές για τα κλάσματα</summary><pre class="imp-ex">@ κύκλος 3/8                     γράφουν το κλάσμα
+@ πίτσα 3/8 επιλογές             διαλέγουν από 4 κλάσματα
+@ λωρίδα 2/3 = ?/6               γράφουν τον αριθμητή
+@ σοκολάτα 2x4 5/8 σκόρπια       σκόρπια χρωματισμένα κομμάτια
+@ χρωμάτισε 3/4                  χρωματίζουν τα 3/4 ενός κύκλου
+@ χρωμάτισε 2/3 σε λωρίδα 6      ισοδύναμο: 4 από τα 6 κομμάτια
+@ χρωμάτισε σαν λωρίδα 1/2 σε λωρίδα 8   το κλάσμα φαίνεται ως σχήμα
+@ ίδιο λωρίδα 2/3 και λωρίδα 4/6   Ναι ή Όχι
+Σχήματα: κύκλος (πίτσα), λωρίδα, ορθογώνιο (σοκολάτα), μπαλάκια.</pre></details></div>
         <pre class="imp-ex"># Μαθηματικά
 Πόσο κάνει 7 × 8;
 *56
@@ -895,7 +934,7 @@ What is the capital of Italy?
     }).then((v) => {
       if (v !== 'add' || !parsed) return;
       const last = G.questions[G.questions.length - 1];
-      parsed.questions.forEach((q) => { if (last) q.time = last.time; G.questions.push(q); });
+      parsed.questions.forEach((q) => { if (last) q.time = TYPES[q.type].longer && Number(last.time) ? Math.max(Number(last.time), q.time) : last.time; G.questions.push(q); });
       markDirty();
       select(parsed.questions[0].id);
       toast(`${parsed.questions.length === 1 ? __('Προστέθηκε 1 ερώτηση.') : __('Προστέθηκαν {0} ερωτήσεις.', parsed.questions.length)}` + (parsed.errors.length ? ` ${parsed.errors.length} ${__('παραλείφθηκαν.')}` : ''), parsed.errors.length ? 'error' : 'ok');

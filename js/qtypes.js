@@ -12,6 +12,7 @@
 */
 import { esc, norm, shuffle, textOn, shade, ICON, pct, toast } from './ui.js';
 import { __ } from './i18n.js';
+import { makeFrac } from './frac.js';
 
 export const LETTERS = [__('Α'), __('Β'), __('Γ'), __('Δ'), __('Ε'), __('Ζ')];
 export const OPT_COLORS = ['#2F6FE4', '#F4A80B', '#8E44D9', '#E2445C', '#0FA3B1', '#C2410C'];
@@ -1145,6 +1146,10 @@ TYPES.open = {
   }
 };
 
+/* 12. Κλάσματα με σχήματα (js/frac.js): τα σχήματα τα ζωγραφίζει η σελίδα, τα παιδιά γράφουν, χρωματίζουν ή συγκρίνουν.
+   Fractions with shapes (js/frac.js): the page draws the shapes; children write, shade or compare. */
+TYPES.frac = makeFrac({ optStyle, LETTERS, bar });
+
 /* ================= ΚΑΡΤΕΣ ΜΕΛΕΤΗΣ / FLASHCARDS =================
    Μια κάρτα έχει δύο όψεις, η καθεμιά με κείμενο, εικόνα και βίντεο (όποια από τα τρία θέλεις).
    Η μπροστινή όψη χρησιμοποιεί τα ίδια πεδία με τις ερωτήσεις (text, image), ώστε λίστες, αναφορές
@@ -1232,7 +1237,7 @@ TYPES.card = {
    What is studied as a card: cards, and in old links the questions with a right answer. */
 export const studyItems = (qs) => (qs || []).filter((q) => q && (q.type === 'card' || (TYPES[q.type] && TYPES[q.type].scored)));
 
-export const TYPE_ORDER = ['mcq', 'multi', 'tf', 'fill', 'dropdown', 'drag', 'label', 'underline', 'match', 'reorder', 'categorize', 'poll', 'open'];
+export const TYPE_ORDER = ['mcq', 'multi', 'tf', 'fill', 'dropdown', 'drag', 'label', 'underline', 'match', 'reorder', 'categorize', 'frac', 'poll', 'open'];
 
 /* Εικονίδια ειδών (SVG, ίδια σε κάθε συσκευή). */
 const TI = (d, extra = '') => `<svg class="ico ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g>${extra}</svg>`;
@@ -1250,7 +1255,8 @@ const TYPE_ICONS = {
   categorize: TI('<rect x="2.5" y="3.5" width="8" height="17" rx="2"/><rect x="13.5" y="3.5" width="8" height="17" rx="2"/><path d="M5 8h3M5 11.5h3M16 8h3"/>'),
   poll: TI('<path d="M5.5 20v-7M10.5 20V5M15.5 20v-9M20.5 20V9M2.5 20.5h20"/>'),
   open: TI('<path d="M4 4.5h16v11H10l-5 4.5v-4.5H4z"/><path d="M8 9h8M8 12h5"/>'),
-  card: TI('<rect x="3" y="6.5" width="13.5" height="15" rx="2.5"/><path d="M7.5 3.5h11a2.5 2.5 0 0 1 2.5 2.5v11"/>')
+  card: TI('<rect x="3" y="6.5" width="13.5" height="15" rx="2.5"/><path d="M7.5 3.5h11a2.5 2.5 0 0 1 2.5 2.5v11"/>'),
+  frac: TI('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/>', '<path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" fill="currentColor"/>')
 };
 Object.keys(TYPE_ICONS).forEach((k) => { if (TYPES[k]) TYPES[k].icon = TYPE_ICONS[k]; });
 
