@@ -18,12 +18,17 @@
 window.QUIZOPOLIS_CONFIG = {
   siteName: 'Quizopolis',
   lang: 'el',
+
+  firebase: null
+
+  /* Παράδειγμα / Example:
   firebase: {
-    apiKey: "AIzaSyCFzgNP_1J1Go4KUIlyQoxVbtVrKebf8vs",
-    authDomain: "quizopolis-2d373.firebaseapp.com",
-    projectId: "quizopolis-2d373",
-    storageBucket: "quizopolis-2d373.firebasestorage.app",
-    messagingSenderId: "887516851153",
-    appId: "1:887516851153:web:c7ed71bd3851d8ed800ef0"
+    apiKey: "AIza...",
+    authDomain: "your-project.firebaseapp.com",
+    projectId: "your-project",
+    storageBucket: "your-project.firebasestorage.app",
+    messagingSenderId: "1234567890",
+    appId: "1:1234567890:web:abcdef"
   }
+  */
 };

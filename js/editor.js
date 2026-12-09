@@ -864,6 +864,10 @@ export function viewEditor(id, ctx, choice) {
 @ shade 2/3 in bar 6            equivalent: 4 of the 6 parts
 @ shade like bar 1/2 in bar 8   the fraction is shown as a shape
 @ same bar 2/3 and bar 4/6      yes or no
+@ pizza 7/4                     greater than 1: two pizzas
+@ pizza 7/4 mixed               they write a mixed number (1 3/4)
+@ pizza 7/4 fraction or mixed   either is right
+@ shade 1 3/4 in pizza          the mixed number is shown
 Shapes: circle (pizza), bar, rectangle (chocolate), balls.</pre></details></div>
         <pre class="imp-ex"># Maths
 What is 7 × 8?
@@ -893,6 +897,10 @@ What is the capital of Italy?
 @ χρωμάτισε 2/3 σε λωρίδα 6      ισοδύναμο: 4 από τα 6 κομμάτια
 @ χρωμάτισε σαν λωρίδα 1/2 σε λωρίδα 8   το κλάσμα φαίνεται ως σχήμα
 @ ίδιο λωρίδα 2/3 και λωρίδα 4/6   Ναι ή Όχι
+@ πίτσα 7/4                      μεγαλύτερο από 1: δύο πίτσες
+@ πίτσα 7/4 μεικτός              γράφουν μεικτό αριθμό (1 3/4)
+@ πίτσα 7/4 κλάσμα ή μεικτός     σωστό και το ένα και το άλλο
+@ χρωμάτισε 1 3/4 σε πίτσα       φαίνεται ο μεικτός αριθμός
 Σχήματα: κύκλος (πίτσα), λωρίδα, ορθογώνιο (σοκολάτα), μπαλάκια.</pre></details></div>
         <pre class="imp-ex"># Μαθηματικά
 Πόσο κάνει 7 × 8;

@@ -1518,21 +1518,31 @@ thead .g-name { z-index: 3; }
 .frn-a { padding: 0 .22em .05em; }
 .frn-b { padding: .05em .22em 0; border-top: max(2px, .09em) solid currentColor; }
 .frn-xl { font-size: clamp(2.4rem, 1.7rem + 3vw, 4rem); }
+/* μεικτός αριθμός: ο ακέραιος όσο ψηλός είναι το κλάσμα / a mixed number: the whole number as tall as the fraction */
+.frm { display: inline-flex; align-items: center; gap: .12em; vertical-align: middle; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.frm-w { font-size: 1.85em; line-height: 1; }
+.frm .frn { margin: 0; }
 .fr-figs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 40px; margin: 16px auto 0; }
 .fr-figs-col { flex-direction: column; align-items: stretch; flex-wrap: nowrap; width: min(100%, 490px); gap: 10px; }
 .fr-figs.fr-figs-col > .fr-fig, .fr-figs.fr-figs-col > .fr-canvas { width: 100%; }
 /* ίδιο πλαίσιο με το σχήμα που χρωματίζουν, ώστε οι δύο λωρίδες να έχουν ακριβώς το ίδιο μήκος
    the same frame as the shape they shade, so both bars have exactly the same length */
 .fr-figs-col > .fr-fig { padding: 12px; border: 2px solid transparent; }
+.fr-figs-many > .fr-fig { padding: 12px; border-radius: 18px; background: var(--soft); }
 .fr-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 .fr-fig figcaption { font-size: 1.35rem; color: var(--ink); }
-.fr-svg { display: block; height: auto; max-width: 100%; overflow: visible; }
-.fr-circle { width: clamp(150px, 30vw, 230px); }
-.fr-bar { width: 100%; }
+/* Μέγεθος: --u είναι ένα σχήμα (στα μπαλάκια μία στήλη, στις λωρίδες το μέγιστο ύψος). Με πολλά σχήματα (κλάσματα
+   μεγαλύτερα από 1) το SVG έχει --fw σχήματα ανά σειρά και μικραίνει λίγο (--fs).
+   Size: --u is one shape (for balls one column, for bars the largest height). With several shapes (fractions greater
+   than 1) the SVG has --fw shapes per row and shrinks a little (--fs). */
+.fr-svg { display: block; height: auto; max-width: 100%; overflow: visible; --fw: 1; --fs: 1; }
+.fr-circle { --u: clamp(150px, 30vw, 230px); width: calc(var(--u) * var(--fw) * var(--fs)); }
+.fr-bar { --u: 300px; width: min(100%, calc(var(--u) / var(--fh, .2))); }
 .fr-fig-bar { width: min(100%, 460px); }
 .fr-figs-row > .fr-canvas-bar { flex: 1 1 320px; max-width: 490px; }
-.fr-rect { width: clamp(180px, 38vw, 290px); }
-.fr-set { width: calc(var(--fc) * 62px); }
+.fr-rect { --u: clamp(180px, 38vw, 290px); width: calc(var(--u) * var(--fw) * var(--fs)); }
+.fr-set { --u: 62px; width: calc(var(--u) * var(--fc) * var(--fs)); }
+.fr-grp { fill: var(--soft); stroke: var(--line-2); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
 .fr-p { fill: #fff; stroke: var(--fr-ink); stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill .12s; }
 .fr-p.is-on { fill: var(--fr-on); }
 .fr-edge { fill: none; stroke: var(--fr-ink); stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -1549,13 +1559,16 @@ thead .g-name { z-index: 3; }
 .fr-sol { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin: 16px auto 0; padding: 12px; border-radius: 14px; background: var(--ok-bg); max-width: 520px; }
 .fr-sol-h { margin: 0; font-weight: 700; font-size: 1.15rem; color: var(--ok); display: flex; align-items: center; gap: 10px; }
 .fr-sol .frn { color: var(--ink); font-size: 1.3rem; }
-.fr-sol .fr-circle { width: 120px; }
-.fr-sol .fr-bar { width: min(100%, 300px); }
-.fr-sol .fr-rect { width: 160px; }
-.fr-sol .fr-set { width: calc(var(--fc) * 34px); }
+.fr-sol .fr-circle { --u: 120px; }
+.fr-sol .fr-bar { --u: 180px; max-width: min(100%, 300px); }
+.fr-sol .fr-rect { --u: 160px; }
+.fr-sol .fr-set { --u: 34px; }
 .fr-eqline { display: flex; align-items: center; justify-content: center; gap: .45em; margin: 14px 0 0; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); font-weight: 700; }
 .fr-ans { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.fr-in { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 20px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); transition: box-shadow .2s; }
+.fr-in { display: inline-flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); transition: box-shadow .2s; }
+.fr-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/* το κουτί του ακέραιου: όσο ψηλό είναι το κλάσμα / the whole-number box: as tall as the fraction */
+.fr-in .fr-box[data-w] { width: 1.9em; height: 2.3em; font-size: 1.45em; border-radius: 14px; }
 .fr-box { width: 2.9em; height: 1.6em; padding: 0; font: inherit; font-weight: 700; text-align: center; color: var(--ink); background: #fff; border: 2px solid var(--line-2); border-radius: 12px; }
 .fr-box:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-tint-2); }
 .fr-box:disabled { opacity: 1; color: var(--ink); background: var(--soft); }
@@ -1569,20 +1582,21 @@ thead .g-name { z-index: 3; }
 .fr-acts .btn-line { min-width: 0; }
 .fr-acts[hidden] { display: none; }
 .fr-face { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; margin-top: 10px; }
-.fr-face .fr-circle { width: 140px; }
-.fr-face .fr-bar { width: min(100%, 300px); }
-.fr-face .fr-rect { width: 180px; }
+.fr-face .fr-circle { --u: 140px; }
+.fr-face .fr-bar { --u: 170px; max-width: min(100%, 300px); }
+.fr-face .fr-rect { --u: 180px; }
 
 /* στην αναφορά / in the report */
 .rq-fig { margin: 4px 0 10px; }
 .rq-fig .fr-figs { justify-content: flex-start; margin: 0; gap: 10px 24px; }
 .rq-fig .fr-figs-col { width: min(100%, 320px); gap: 4px; }
 .rq-fig .fr-figs-col > .fr-fig { padding: 6px; }
-.rq-fig .fr-circle { width: 110px; }
+.rq-fig .fr-circle { --u: 110px; }
 .rq-fig .fr-fig-bar { width: min(100%, 300px); }
 .rq-fig .fr-figs-row > .fr-canvas-bar { flex: 0 1 300px; }
-.rq-fig .fr-rect { width: 150px; }
-.rq-fig .fr-set { width: calc(var(--fc) * 30px); }
+.rq-fig .fr-bar { --u: 150px; }
+.rq-fig .fr-rect { --u: 150px; }
+.rq-fig .fr-set { --u: 30px; }
 .rq-fig .frn-xl { font-size: 2rem; }
 .rq-fig .fr-canvas { padding: 6px; border-radius: 12px; }
 .rq-fig .fr-fig figcaption { font-size: 1rem; }
@@ -1604,8 +1618,9 @@ thead .g-name { z-index: 3; }
 .fr-task input:focus-visible + span, .fr-sh input:focus-visible + span { box-shadow: var(--focus); }
 .fr-prev { background: var(--soft); border-radius: 18px; padding: 16px; text-align: center; }
 .fr-prev .fr-figs { margin-top: 0; }
-.fr-prev .fr-circle { width: clamp(130px, 22vw, 190px); }
-.fr-prev .fr-rect { width: clamp(170px, 30vw, 250px); }
+.fr-prev .fr-circle { --u: clamp(130px, 22vw, 190px); }
+.fr-prev .fr-rect { --u: clamp(170px, 30vw, 250px); }
+.fr-prev .fr-bar { --u: 240px; }
 .fr-prev .fr-figs-col { width: min(100%, 440px); }
 .fr-prev .fr-fig-bar { width: min(100%, 420px); }
 .fr-prev .fr-figs-col > .fr-fig { padding: 10px; }
@@ -1613,11 +1628,13 @@ thead .g-name { z-index: 3; }
 .fr-prev .is-pick .fr-p { cursor: pointer; }
 @media (hover: hover) { .fr-prev .is-pick .fr-p:not(.is-on):hover { fill: var(--fr-hover); } }
 .fr-prev .fr-canvas { border-color: #BFC6D1; }
+.fr-prev .fr-figs-many > .fr-fig { background: #fff; }
 .fr-prev-a { margin: 12px 0 0; color: var(--ink-2); font-weight: 600; }
 .fr-prev-a b { color: var(--ink); }
 .fr-prev-err { margin: 12px 0 0; color: var(--bad); font-weight: 600; }
 .fr-prev-opts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 12px 0 0; color: var(--ink-2); font-weight: 600; }
 .fr-chip { display: inline-grid; place-items: center; min-width: 44px; padding: 4px 8px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink); font-size: 1.05rem; }
+.fr-chip .frm-w { font-size: 1.6em; }
 .fr-chip.is-right { box-shadow: inset 0 0 0 2px var(--ok); color: var(--ok); }
 .fr-ctl { display: grid; gap: 16px; }
 .fr-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; }
